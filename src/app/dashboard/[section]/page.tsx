@@ -6,7 +6,9 @@ import { NAV_ITEMS } from "@/lib/nav";
 
 type Params = { params: Promise<{ section: string }> };
 
-const sections = () => NAV_ITEMS.filter((i) => i.slug !== "dashboard");
+// Modules that are built have their own route folder (Dashboard, Products); the rest are placeholders.
+const BUILT = new Set(["dashboard", "products"]);
+const sections = () => NAV_ITEMS.filter((i) => !BUILT.has(i.slug));
 
 export function generateStaticParams() {
   return sections().map((i) => ({ section: i.slug }));
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: item?.title ?? "Not found" };
 }
 
-/** Placeholder for every sidebar module except the Dashboard. Not built yet, by design. */
+/** Placeholder for every sidebar module not built yet (all except the Dashboard and Products), by design. */
 export default async function SectionPlaceholder({ params }: Params) {
   const { section } = await params;
   const item = sections().find((i) => i.slug === section);

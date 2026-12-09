@@ -4,7 +4,7 @@
  */
 export type ClientResult<T> = { ok: boolean; status: number; data: T & { error?: string; code?: string } };
 
-export async function callApi<T = Record<string, unknown>>(path: string, method: "GET" | "POST" | "PUT" = "GET", body?: unknown): Promise<ClientResult<T>> {
+export async function callApi<T = Record<string, unknown>>(path: string, method: "GET" | "POST" | "PUT" | "DELETE" = "GET", body?: unknown): Promise<ClientResult<T>> {
   try {
     const res = await fetch(path, {
       method,
