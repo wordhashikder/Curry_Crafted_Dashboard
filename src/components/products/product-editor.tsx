@@ -198,8 +198,8 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
                 : "Both shows on Chilled (and Frozen once enabled); Frozen-only stays hidden while the Frozen switch is off (it is off now)",
             )}
             {field("price", "Price (£)", input("price", "number", { inputMode: "decimal", min: 0, step: "0.01" }))}
-            {field("portion", "Pack size / quantity", input("portion"), "Standard pack size: Pack · 500g")}
-            {field("servings", "Servings", input("servings"), "e.g. Serves 1–2")}
+            {field("portion", "Pack size / quantity", input("portion"), "Curries: leave empty for the standard Pack · 500g. Drinks and other items: leave empty to show no pack size")}
+            {field("servings", "Servings", input("servings"), "Optional. Leave empty for individual curries and drinks")}
             {field("maxPerOrder", "Max per order", input("maxPerOrder", "number", { inputMode: "numeric", min: 1, step: "1" }))}
             {field("spiceLevel", "Spice level", select("spiceLevel", spiceOpts, Number))}
             {field("status", "Publication status", select("status", options.statuses), "Only verified content may be published")}

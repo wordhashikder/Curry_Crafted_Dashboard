@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterQuery, imageSrc, NO_FILTERS, type ProductOptions, toForm, toPayload } from "./products";
+import { type AdminProduct, filterQuery, imageSrc, NO_FILTERS, type ProductOptions, toForm, toPayload } from "./products";
 
 const options: ProductOptions = {
   categories: [{ value: "chicken", label: "Chicken" }],
@@ -20,6 +20,14 @@ describe("products helpers", () => {
   it("starts a new product with the reference form's defaults, inactive and as a draft", () => {
     const f = toForm(null, options);
     expect(f).toMatchObject({ status: "draft", active: false, price: "0", portion: "1 portion (400g)", storage: "Keep refrigerated below 5°C.", stockLowAt: "5", stockTracked: false });
+  });
+
+  it("keeps an empty pack size empty when an existing product (a drink) is opened for editing", () => {
+    const drink = { ...({} as AdminProduct), name: "Water", category: "drinks", portion: "", servings: "", pricePence: 150, dietary: [], allergens: [], gallery: [], related: [], addons: [], stock: { tracked: false, qty: 0, lowAt: 5 }, maxPerOrder: 12 } as unknown as AdminProduct;
+    const f = toForm(drink, options);
+    expect(f.portion).toBe("");
+    expect(f.servings).toBe("");
+    expect(toForm(null, options).servings).toBe("");
   });
 
   it("sends stock as one object", () => {

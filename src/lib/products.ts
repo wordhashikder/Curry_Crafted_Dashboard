@@ -120,7 +120,7 @@ export function toForm(p: AdminProduct | null, options: ProductOptions): Product
       range: "both",
       price: "0",
       portion: options.defaults.portion || "Pack · 500g",
-      servings: "Serves 1–2",
+      servings: "",
       maxPerOrder: "12",
       spiceLevel: 2,
       status: "draft",
@@ -153,7 +153,9 @@ export function toForm(p: AdminProduct | null, options: ProductOptions): Product
     category: p.category,
     range: p.range,
     price: (p.pricePence / 100).toFixed(2),
-    portion: p.portion || "Pack · 500g",
+    // Shown as saved. An empty pack size stays empty (drinks have none): the 500g default is applied by the backend
+    // to the individual curries only.
+    portion: p.portion ?? "",
     servings: p.servings || "",
     maxPerOrder: String(p.maxPerOrder ?? 12),
     spiceLevel: p.spiceLevel,
