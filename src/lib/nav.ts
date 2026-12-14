@@ -25,6 +25,7 @@ export const NAV: NavGroup[] = [
   { group: "Customers", items: [
     { slug: "customers", label: "Customer List", icon: "users", title: "Customer List", sub: "Registered customers with order history, loyalty balances, referrals, subscriptions and consent records — one shared record across all interfaces." },
     { slug: "guest-orders", label: "Guest Orders", icon: "user", title: "Guest Orders", sub: "Guest checkout and guest group-order participation. Guests are never auto-registered; a verified linking process runs if they later create an account." },
+    { slug: "reviews", label: "Reviews", icon: "star", title: "Reviews", sub: "Customer reviews written after a completed order. Approve or reject each one, and decide when the “What Our Customers Say” section appears on the website homepage." },
     { slug: "loyalty", label: "Loyalty", icon: "star", title: "Loyalty", sub: "Points, account credit and bonus campaigns — configured once, applied consistently across the website, basket, checkout and Customer Dashboard." },
     { slug: "referrals", label: "Referrals", icon: "share", title: "Referrals", sub: "Referral codes, reward conditions and activity. Rewards are linked to the correct customers with duplicate prevention enforced in the backend." },
   ] },

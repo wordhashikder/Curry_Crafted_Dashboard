@@ -51,7 +51,7 @@ describe("dates and nav", () => {
     expect(nextWeekday("2026-12-06", 5)).toBe("2026-12-11");
   });
   it("has every sidebar item and resolves paths", () => {
-    expect(NAV_ITEMS).toHaveLength(28);
+    expect(NAV_ITEMS).toHaveLength(29);
     expect(navItemForPath("/dashboard")?.slug).toBe("dashboard");
     expect(navItemForPath("/dashboard/orders")?.title).toBe("All Orders");
   });
