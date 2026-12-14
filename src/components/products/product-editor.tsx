@@ -108,7 +108,7 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
     { value: "non-vegetarian", label: "Non-Vegetarian (Non-Veg)" },
     { value: "not-applicable", label: "Not Applicable" },
   ];
-  const spiceOpts = options.spiceLevels.map((o) => ({ value: o.value, label: `${o.label} (${o.value})` }));
+  const spiceOpts = options.spiceLevels.map((o) => ({ value: o.value, label: `${o.label} (${o.value + 1} ${o.value === 0 ? "chilli" : "chillies"})` }));
   const fid = (key: string) => `${idBase}-${key}`;
   const err = (key: string) => errors[key];
 

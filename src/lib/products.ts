@@ -122,7 +122,7 @@ export function toForm(p: AdminProduct | null, options: ProductOptions): Product
       portion: options.defaults.portion || "Pack · 500g",
       servings: "",
       maxPerOrder: "12",
-      spiceLevel: 2,
+      spiceLevel: 1, // Medium
       status: "draft",
       availability: "available",
       dietary: "non-vegetarian",
