@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { ProductImage } from "./product-image";
 import { type AdminProduct, imageSrc, type ProductForm, type ProductOptions, productsApi, toForm, uploadProductImage } from "@/lib/products";
 
 type Props = {
@@ -225,8 +226,7 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
             <div className="up-item cover">
               {form.image ? (
                 <>
-                  {/* biome-ignore lint/performance/noImgElement: previews of Cloudinary or storefront URLs, shown whole at their own size */}
-                  <img src={imageSrc(form.image, storefrontUrl)} alt={form.imageAlt || "Cover preview"} />
+                  <ProductImage src={imageSrc(form.image, storefrontUrl)} alt={form.imageAlt || "Cover preview"} />
                   <button type="button" className="rm" title="Remove cover" aria-label="Remove cover" onClick={() => set("image", "")}>
                     <Icon name="x" size="sm" />
                   </button>
@@ -258,8 +258,7 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
           <div className="up-grid" style={{ marginTop: 4 }}>
             {form.gallery.map((g, i) => (
               <div className="up-item" key={g}>
-                {/* biome-ignore lint/performance/noImgElement: previews of Cloudinary or storefront URLs, shown whole at their own size */}
-                <img src={imageSrc(g, storefrontUrl)} alt={`Gallery ${i + 1}`} />
+                <ProductImage src={imageSrc(g, storefrontUrl)} alt={`Gallery ${i + 1}`} />
                 <button
                   type="button"
                   className="rm"

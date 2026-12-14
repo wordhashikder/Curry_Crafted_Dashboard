@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShell } from "@/components/admin-shell";
 import { Icon } from "@/components/icons";
+import { ProductImage } from "./product-image";
 import { NAV_ITEMS } from "@/lib/nav";
 import {
   type AdminProduct,
@@ -252,8 +253,7 @@ export function ProductsModule({ initial, canDelete, storefrontUrl }: Props) {
                 <tr key={p.id} className="rowlink" onClick={() => openEditor(p)} data-product-row={p.slug}>
                   <td style={{ width: 56 }}>
                     <span className="thumb" title={p.name}>
-                      {/* biome-ignore lint/performance/noImgElement: thumbnails of Cloudinary or storefront URLs, shown whole */}
-                      {p.image ? <img src={imageSrc(p.image, storefrontUrl)} alt={p.imageAlt || p.name} loading="lazy" /> : initialsOf(p.name)}
+                      {p.image ? <ProductImage src={imageSrc(p.image, storefrontUrl)} alt={p.imageAlt || p.name} fallback={initialsOf(p.name)} /> : initialsOf(p.name)}
                     </span>
                   </td>
                   <td>

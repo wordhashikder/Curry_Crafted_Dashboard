@@ -246,7 +246,9 @@ export async function downloadCsv(f: Filters): Promise<{ ok: true; rows: number 
 
 /** Catalogue photos still stored with the storefront ("/images/...") are shown from the storefront's address. */
 export function imageSrc(url: string, storefrontUrl: string): string {
-  return url.startsWith("/") ? `${storefrontUrl.replace(/\/+$/, "")}${url}` : url;
+  if (!url.startsWith("/")) return url;
+  // Nowhere to load a website photo from (STOREFRONT_URL not set): no address at all, so the placeholder shows.
+  return storefrontUrl ? `${storefrontUrl.replace(/\/+$/, "")}${url}` : "";
 }
 
 export function money(pence: number): string {

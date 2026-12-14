@@ -4,15 +4,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useShell } from "./admin-shell";
 import { BarChart, Donut, ListBar } from "./charts";
-import { Icon } from "./icons";
+import { Icon, type IconName } from "./icons";
 import { StatusBadge } from "./status-badge";
 import { revenueCsv, type DashboardData } from "@/lib/dashboard-data";
-import { hrefFor, NAV_ITEMS } from "@/lib/nav";
+import { hrefFor } from "@/lib/nav";
+
+/** Icon and colour for each headline figure; anything unlisted falls back to a neutral chart icon. */
+const KPI_STYLE: Record<string, { icon: IconName; tone: string }> = {
+  "Total orders": { icon: "receipt", tone: "forest" },
+  "New orders": { icon: "gift", tone: "gold" },
+  "Pending orders": { icon: "clock", tone: "amber" },
+  "Processing orders": { icon: "cloche", tone: "blue" },
+  "Completed orders": { icon: "checkc", tone: "green" },
+  "Total revenue": { icon: "card", tone: "green" },
+  "Total customers": { icon: "users", tone: "blue" },
+  "Active subscriptions": { icon: "repeat", tone: "forest" },
+  "Pending enquiries": { icon: "mail", tone: "amber" },
+  "Upcoming deliveries": { icon: "truck", tone: "gold" },
+};
 
 export function DashboardHome({ data }: { data: DashboardData }) {
   const router = useRouter();
-  const { frozenActive, frozenUnavailable, toast } = useShell();
-  const sub = NAV_ITEMS[0].sub;
+  const { frozenActive, frozenUnavailable, toast, userName } = useShell();
+  const kpi = (label: string) => data.kpis.find((k) => k.label === label)?.value;
   const maxDemand = Math.max(...data.demand.map((d) => d.qty), 1);
 
   const exportSummary = () => {
@@ -27,28 +41,59 @@ export function DashboardHome({ data }: { data: DashboardData }) {
 
   return (
     <>
-      <div className="page-head">
+      <section className="hero" aria-label="Welcome">
         <div>
-          <h2 className="page-title">Dashboard</h2>
-          <p className="page-sub">{sub}</p>
+          <div className="hero-kicker">{data.todayLabel}</div>
+          <h2>
+            Welcome back{userName ? <>, <em>{userName.split(" ")[0]}</em></> : null}
+          </h2>
+          <p>Here is how Curry Crafted is trading right now. Every figure comes live from the central database.</p>
+          <div className="hero-pills">
+            {[
+              ["New today", kpi("New orders")],
+              ["Awaiting action", kpi("Pending orders")],
+              ["Deliveries next 7 days", kpi("Upcoming deliveries")],
+            ].map(([label, value]) =>
+              value === undefined ? null : (
+                <span className="hero-pill" key={label}>
+                  {label} <b>{value}</b>
+                </span>
+              ),
+            )}
+          </div>
         </div>
-        <div className="row wrap">
-          <span className="chip">{data.todayLabel}</span>
-          <button className="btn btn-ghost btn-sm" onClick={exportSummary}>
+        <div className="hero-actions">
+          <Link className="btn btn-gold" href={hrefFor("orders")}>
+            <Icon name="receipt" size="sm" />
+            View orders
+          </Link>
+          <Link className="btn btn-hero" href={hrefFor("products")}>
+            <Icon name="box" size="sm" />
+            Products
+          </Link>
+          <button className="btn btn-hero" type="button" onClick={exportSummary}>
             <Icon name="dl" size="sm" />
             Export summary
           </button>
         </div>
-      </div>
+      </section>
 
-      <div className="kpi-grid">
-        {data.kpis.map((k) => (
-          <div className="kpi" key={k.label}>
-            <div className="lbl">{k.label}</div>
-            <div className="val">{k.value}</div>
-            <div className="sub">{k.sub}</div>
-          </div>
-        ))}
+      <div className="kpi-grid" style={{ marginTop: 18 }}>
+        {data.kpis.map((k) => {
+          const st = KPI_STYLE[k.label] ?? { icon: "chart" as IconName, tone: "forest" };
+          return (
+            <div className={`kpi-card tone-${st.tone}`} key={k.label}>
+              <span className="kpi-ic" aria-hidden="true">
+                <Icon name={st.icon} />
+              </span>
+              <div>
+                <div className="lbl">{k.label}</div>
+                <div className="val">{k.value}</div>
+                <div className="sub">{k.sub}</div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="dash-grid">

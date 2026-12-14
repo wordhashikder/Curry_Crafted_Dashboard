@@ -5,13 +5,16 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { FrozenRangeRead, FrozenRangeState } from "@/lib/api";
 import { callApi } from "@/lib/client-api";
+import { BrandLogo } from "@/components/brand-logo";
 import { Icon } from "./icons";
 import { hrefFor, NAV, navItemForPath } from "@/lib/nav";
 
 type Sim = "normal" | "loading" | "empty" | "error";
+/** The state simulator is a design-review aid: hidden unless NEXT_PUBLIC_SHOW_SIMULATOR=true is set at build time. */
+const SHOW_SIMULATOR = process.env.NEXT_PUBLIC_SHOW_SIMULATOR === "true";
 /** frozenActive: the saved Frozen range setting. frozenUnavailable: the setting couldn't be read from the server. */
-type ShellState = { frozenActive: boolean; frozenUnavailable: boolean; toast: (msg: string) => void };
-const ShellContext = createContext<ShellState>({ frozenActive: false, frozenUnavailable: false, toast: () => {} });
+type ShellState = { frozenActive: boolean; frozenUnavailable: boolean; toast: (msg: string) => void; userName: string };
+const ShellContext = createContext<ShellState>({ frozenActive: false, frozenUnavailable: false, toast: () => {}, userName: "" });
 export const useShell = () => useContext(ShellContext);
 
 type Props = {
@@ -102,12 +105,13 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
 
   const signOut = async () => {
     setSigningOut(true);
-    await callApi("/api/admin/auth/logout", "POST", {});
+    await callApi("/api/auth/logout", "POST", {});
     router.replace("/login");
     router.refresh();
   };
 
   const title = current?.title ?? "Admin";
+  const group = NAV.find((g) => g.items.some((i) => i.slug === current?.slug))?.group ?? "Admin";
   const pageHead = current && (
     <div className="page-head">
       <div>
@@ -176,13 +180,12 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
   }
 
   return (
-    <ShellContext.Provider value={{ frozenActive, frozenUnavailable, toast }}>
+    <ShellContext.Provider value={{ frozenActive, frozenUnavailable, toast, userName: user.name }}>
       <div className="app">
         <aside id="sidebar" className={`sidebar${sidebarOpen ? " open" : ""}`} aria-label="Admin navigation">
           <div className="sb-brand">
-            <div className="monogram" aria-hidden="true">CC</div>
-            <div>
-              <div className="brandname" style={{ fontSize: 17 }}>Curry Crafted</div>
+            <div className="sb-logo">
+              <BrandLogo variant="navbar" width={176} />
               <div className="sb-tag">Admin Console</div>
             </div>
             <button className="sb-close" onClick={() => setSidebarOpen(false)} aria-label="Close navigation">
@@ -264,7 +267,7 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
               <Icon name="logout" size="sm" />
               {signingOut ? "Signing out…" : "Sign out"}
             </button>
-            <div className="sb-demo">Prototype build · live data</div>
+            <div className="sb-demo">Secure session</div>
           </div>
         </aside>
         <div className={`sidebar-overlay${sidebarOpen ? " show" : ""}`} onClick={() => setSidebarOpen(false)} aria-hidden="true" />
@@ -274,12 +277,16 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
             <button className="burger" onClick={() => setSidebarOpen(true)} aria-label="Open navigation" aria-controls="sidebar" aria-expanded={sidebarOpen}>
               <Icon name="menu" />
             </button>
-            <h1 className="tb-title">{title}</h1>
+            <div className="tb-heading">
+              <div className="tb-crumb">{group}</div>
+              <h1 className="tb-title">{title}</h1>
+            </div>
             <div style={{ flex: 1 }} />
             <div className="tb-search">
               <Icon name="search" />
               <input type="search" placeholder="Search this module…" aria-label="Search module" />
             </div>
+            {SHOW_SIMULATOR && (
             <div className="sim-wrap">
               <span className="sim-lbl">Simulate</span>
               <select value={sim} onChange={(e) => setSim(e.target.value as Sim)} aria-label="Simulate UI state">
@@ -289,6 +296,7 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
                 <option value="error">API error</option>
               </select>
             </div>
+            )}
             <div ref={bellRef}>
               <button className="icon-btn" onClick={() => setBellOpen((o) => !o)} aria-label="Notifications" aria-expanded={bellOpen}>
                 <Icon name="bell" />

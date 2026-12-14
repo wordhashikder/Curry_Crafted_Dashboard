@@ -1,14 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { PasswordField } from "@/components/password-field";
 import { callApi, type ClientResult } from "@/lib/client-api";
 
-type SignIn = { staff?: { name: string; mustChangePassword: boolean } };
+type SignIn = { staff?: { name: string; mustChangePassword: boolean }; portal?: string };
 
-export function LoginForm() {
+/** `storefrontUrl` is where customers sign in (shown if a customer account is used here). */
+export function LoginForm({ storefrontUrl }: { storefrontUrl: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [customerPortal, setCustomerPortal] = useState(false);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -22,9 +26,12 @@ export function LoginForm() {
     }
     setPending(true);
     setError(null);
-    const res: ClientResult<SignIn> = await callApi<SignIn>("/api/admin/auth/login", "POST", { email, password });
+    setCustomerPortal(false);
+    // One sign-in for every role: the server detects the account type. "dashboard" tells it which site is asking.
+    const res: ClientResult<SignIn> = await callApi<SignIn>("/api/auth/login", "POST", { email, password, audience: "dashboard" });
     if (!res.ok || !res.data.staff) {
       setPending(false);
+      if (res.data.code === "wrong_portal") setCustomerPortal(true);
       const fields = (res.data as { fields?: Record<string, string> }).fields;
       setError(fields ? Object.values(fields).join(" ") : (res.data.error ?? "Couldn't sign you in. Please try again."));
       return;
@@ -43,6 +50,15 @@ export function LoginForm() {
       {error && (
         <div className="form-error" role="alert">
           {error}
+          {customerPortal && storefrontUrl && (
+            <>
+              {" "}
+              <a href={`${storefrontUrl}/login`} style={{ color: "inherit", textDecoration: "underline" }}>
+                Go to the customer sign in
+              </a>
+              .
+            </>
+          )}
         </div>
       )}
       <div className="field">
@@ -65,17 +81,12 @@ export function LoginForm() {
         <label className="label" htmlFor="loginPass">
           Password
         </label>
-        <input
-          className="input"
-          type="password"
-          id="loginPass"
-          name="password"
-          placeholder="••••••••"
-          autoComplete="current-password"
-          required
-          aria-invalid={error ? true : undefined}
-          style={{ width: "100%" }}
-        />
+        <PasswordField id="loginPass" name="password" autoComplete="current-password" invalid={Boolean(error)} />
+        <div className="auth-row">
+          <Link href="/forgot-password" className="auth-link">
+            Forgot password?
+          </Link>
+        </div>
       </div>
       <button className="btn btn-gold" type="submit" disabled={pending} style={{ width: "100%", justifyContent: "center", padding: 11, marginTop: 6 }}>
         {pending ? "Signing in…" : "Sign in to Admin Dashboard"}

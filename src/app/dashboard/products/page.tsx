@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ProductsModule } from "@/components/products/products-module";
 import { apiRequest, getCurrentStaff, OFFLINE_MESSAGE } from "@/lib/api";
 import type { ProductList } from "@/lib/products";
+import { getStorefrontUrl } from "@/lib/storefront";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -22,6 +23,6 @@ export default async function ProductsPage() {
   // Only the Super Admin may delete products (the backend enforces it; the button mirrors it).
   const canDelete = Boolean(me.staff && me.staff.role === "Super Admin");
   // Catalogue photos not yet moved to Cloudinary are served by the storefront.
-  const storefrontUrl = process.env.STOREFRONT_URL ?? "http://localhost:3000";
+  const storefrontUrl = getStorefrontUrl();
   return <ProductsModule initial={res.data} canDelete={canDelete} storefrontUrl={storefrontUrl} />;
 }

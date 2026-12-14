@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentStaff } from "@/lib/api";
+import { getStorefrontUrl } from "@/lib/storefront";
 import { AuthCard } from "./auth-card";
 import { LoginForm } from "./login-form";
 
@@ -15,8 +16,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <AuthCard title="Staff sign in" sub="Secure session · backend-enforced role permissions">
-      <LoginForm />
+    <AuthCard title="Staff sign in" sub="Welcome back. Sign in with your staff account to continue.">
+      <LoginForm storefrontUrl={getStorefrontUrl()} />
     </AuthCard>
   );
 }

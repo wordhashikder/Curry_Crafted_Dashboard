@@ -1,31 +1,31 @@
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 
-/** Shared frame for the sign-in and change-password screens (same look as the design reference's login). */
-export function AuthCard({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+/** Shared frame for the staff sign-in, password-reset and change-password screens: brand artwork beside the form. */
+export function AuthCard({ title, sub, children, footer }: { title: string; sub: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <main className="login-page">
-      <div className="login-card">
-        <div className="login-top">
-          <div className="brandline">
-            <div className="monogram" aria-hidden="true">CC</div>
-            <div>
-              <div className="brandname">Curry Crafted</div>
-              <div className="brandsub">Admin Dashboard</div>
-            </div>
+    <main className="auth-split">
+      <aside className="auth-art">
+        {/* The artwork already carries the logo and "Admin Console"; only the headline is set as live text. */}
+        {/* biome-ignore lint/performance/noImgElement: static brand artwork, sized by CSS */}
+        <img className="auth-art-img" src="/brand/auth-admin.webp" width={1268} height={1241} alt="Curry Crafted Admin Console" fetchPriority="high" decoding="async" />
+        <h2 className="auth-headline">
+          Run Curry Crafted <em>with confidence.</em>
+        </h2>
+      </aside>
+
+      <section className="auth-pane">
+        <div className="auth-box">
+          <div className="auth-mobile-logo">
+            <BrandLogo variant="stacked" width={120} />
           </div>
-          <p className="login-intro">
-            Central business management &amp; operations system — products, orders, fulfilment, customers, subscriptions and enquiries on one shared
-            backend.
-          </p>
-        </div>
-        <div className="login-body">
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: 20, marginBottom: 4, color: "var(--forest)" }}>{title}</h1>
-          <p className="muted sm" style={{ marginBottom: 16 }}>
-            {sub}
-          </p>
+          <h1 className="auth-title">{title}</h1>
+          <p className="auth-sub">{sub}</p>
           {children}
+          {footer && <div className="auth-foot">{footer}</div>}
         </div>
-      </div>
+        <p className="auth-copy">© {new Date().getFullYear()} Curry Crafted. Authorised staff only.</p>
+      </section>
     </main>
   );
 }

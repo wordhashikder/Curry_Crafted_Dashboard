@@ -40,4 +40,9 @@ describe("products helpers", () => {
     expect(imageSrc("/images/products/a.jpg", "https://shop.example/")).toBe("https://shop.example/images/products/a.jpg");
     expect(imageSrc("https://res.cloudinary.com/x/image/upload/a.jpg", "https://shop.example")).toBe("https://res.cloudinary.com/x/image/upload/a.jpg");
   });
+
+  it("never points a website photo at a made-up address when STOREFRONT_URL is missing", () => {
+    expect(imageSrc("/images/products/a.jpg", "")).toBe("");
+    expect(imageSrc("https://res.cloudinary.com/x/image/upload/a.jpg", "")).toBe("https://res.cloudinary.com/x/image/upload/a.jpg");
+  });
 });

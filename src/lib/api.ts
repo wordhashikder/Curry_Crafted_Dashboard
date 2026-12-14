@@ -48,7 +48,7 @@ export type FrozenRangeRead = { ok: true; state: FrozenRangeState } | { ok: fals
 
 /** The signed-in staff member, or why there isn't one. Cached for the length of one page request. */
 export const getCurrentStaff = cache(async (): Promise<{ staff: StaffUser } | { staff: null; status: number; error: string }> => {
-  const res = await apiRequest<{ staff?: StaffUser; error?: string }>("/api/admin/auth/me");
+  const res = await apiRequest<{ staff?: StaffUser; error?: string }>("/api/auth/me");
   if (res.ok && res.data.staff) return { staff: res.data.staff };
   return { staff: null, status: res.status, error: res.data.error ?? OFFLINE_MESSAGE };
 });

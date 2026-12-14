@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
+import { PasswordField } from "@/components/password-field";
 import { callApi } from "@/lib/client-api";
 
 const MIN_LENGTH = 12;
@@ -37,7 +38,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
     if (Object.keys(local).length) return;
 
     setPending(true);
-    const res = await callApi<{ fields?: Fields }>("/api/admin/auth/password", "POST", body);
+    const res = await callApi<{ fields?: Fields }>("/api/auth/change-password", "POST", body);
     if (!res.ok) {
       setPending(false);
       if (res.status === 401) {
@@ -58,17 +59,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
       <label className="label" htmlFor={name}>
         {label}
       </label>
-      <input
-        className="input"
-        type="password"
-        id={name}
-        name={name}
-        autoComplete={autoComplete}
-        required
-        aria-invalid={fields[name] ? true : undefined}
-        aria-describedby={fields[name] ? `${name}-error` : undefined}
-        style={{ width: "100%" }}
-      />
+      <PasswordField id={name} name={name} autoComplete={autoComplete} invalid={Boolean(fields[name])} describedBy={fields[name] ? `${name}-error` : undefined} placeholder="" />
       {fieldError(fields[name], `${name}-error`)}
     </div>
   );

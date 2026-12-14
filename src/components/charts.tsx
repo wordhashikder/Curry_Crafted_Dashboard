@@ -1,23 +1,45 @@
 /* Inline SVG charts ported from the admin design reference (no chart library). */
 
 export function BarChart({ labels, values, label }: { labels: string[]; values: number[]; label: string }) {
-  const h = 170;
-  const w = Math.max(320, labels.length * 46);
+  const h = 190;
+  const left = 44; // room for the £ axis labels
+  const w = Math.max(360, labels.length * 46 + left);
   const max = Math.max(...values, 1);
-  const pad = 24;
-  const step = (w - pad * 2) / labels.length;
+  const top = 12;
+  const plot = h - top;
+  const step = (w - left - 8) / labels.length;
   const bw = Math.min(26, step - 8);
+  const ticks = [0, 0.5, 1];
+  const money = (v: number) => (v >= 1000 ? `£${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `£${Math.round(v)}`);
   return (
     <svg viewBox={`0 0 ${w} ${h + 28}`} style={{ width: "100%", height: "auto" }} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
-      <line x1={pad} y1={h} x2={w - pad / 2} y2={h} stroke="#E7E1D2" />
+      <defs>
+        <linearGradient id="cc-bar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E8C46A" />
+          <stop offset="100%" stopColor="#B98B2E" />
+        </linearGradient>
+      </defs>
+      <g className="chart-grid">
+        {ticks.map((t) => {
+          const y = top + plot - plot * t;
+          return (
+            <g key={t}>
+              <line x1={left} y1={y} x2={w - 4} y2={y} strokeDasharray={t === 0 ? undefined : "3 4"} stroke={t === 0 ? "#E7E1D2" : undefined} />
+              <text x={left - 8} y={y + 3.5} textAnchor="end" fontSize={9.5} fill="#8a8e7e">
+                {money(max * t)}
+              </text>
+            </g>
+          );
+        })}
+      </g>
       {labels.map((l, i) => {
         const v = values[i];
-        const bh = Math.round(((h - 30) * v) / max);
-        const x = pad + 4 + i * step;
+        const bh = Math.round((plot * v) / max);
+        const x = left + 6 + i * step;
         return (
           <g key={i}>
             <title>{`${l}: £${v.toFixed(2)}`}</title>
-            <rect x={x} y={h - bh} width={bw} height={Math.max(bh, 2)} rx={4} fill="#E8C46A" opacity={v / max < 0.999 ? 0.9 : 1} />
+            <rect x={x} y={top + plot - bh} width={bw} height={Math.max(bh, 2)} rx={5} fill="url(#cc-bar)" />
             <text x={x + bw / 2} y={h + 14} textAnchor="middle" fontSize={9.5} fill="#6E7263">
               {l}
             </text>
