@@ -7,7 +7,7 @@ import type { FrozenRangeRead, FrozenRangeState } from "@/lib/api";
 import { callApi } from "@/lib/client-api";
 import { BrandLogo } from "@/components/brand-logo";
 import { Icon } from "./icons";
-import { hrefFor, NAV, navItemForPath } from "@/lib/nav";
+import { GROUP_ICONS, hrefFor, NAV, navItemForPath } from "@/lib/nav";
 
 type Sim = "normal" | "loading" | "empty" | "error";
 /** The state simulator is a design-review aid: hidden unless NEXT_PUBLIC_SHOW_SIMULATOR=true is set at build time. */
@@ -31,6 +31,15 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
   const current = navItemForPath(pathname);
+  const currentGroup = NAV.find((g) => g.items.some((i) => i.slug === current?.slug))?.group ?? null;
+  // Sidebar sections: Overview is always listed; every other section shows only its title until opened, one at a
+  // time, and the section holding the current page opens itself (also when the page changes).
+  const [openGroup, setOpenGroup] = useState<string | null>(currentGroup === "Overview" ? null : currentGroup);
+  const [navPath, setNavPath] = useState(pathname);
+  if (navPath !== pathname) {
+    setNavPath(pathname);
+    if (currentGroup && currentGroup !== "Overview") setOpenGroup(currentGroup);
+  }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [sim, setSim] = useState<Sim>("normal");
@@ -111,7 +120,7 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
   };
 
   const title = current?.title ?? "Admin";
-  const group = NAV.find((g) => g.items.some((i) => i.slug === current?.slug))?.group ?? "Admin";
+  const group = currentGroup ?? "Admin";
   const pageHead = current && (
     <div className="page-head">
       <div>
@@ -236,24 +245,45 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
               <span className="track" />
             </label>
           </div>
-          <nav className="nav-scroll">
-            {NAV.map((g) => (
-              <div key={g.group}>
-                <div className="nav-group-label">{g.group}</div>
-                {g.items.map((it) => (
-                  <Link
-                    key={it.slug}
-                    href={hrefFor(it.slug)}
-                    className={`nav-item${current?.slug === it.slug ? " active" : ""}`}
-                    aria-current={current?.slug === it.slug ? "page" : undefined}
-                    onClick={() => setSidebarOpen(false)}
-                  >
-                    <Icon name={it.icon} />
-                    <span>{it.label}</span>
-                  </Link>
-                ))}
-              </div>
-            ))}
+          <nav className="nav-scroll" aria-label="Sections">
+            {NAV.map((g) => {
+              const link = (it: (typeof g.items)[number]) => (
+                <Link
+                  key={it.slug}
+                  href={hrefFor(it.slug)}
+                  className={`nav-item${current?.slug === it.slug ? " active" : ""}`}
+                  aria-current={current?.slug === it.slug ? "page" : undefined}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <Icon name={it.icon} />
+                  <span>{it.label}</span>
+                </Link>
+              );
+              if (g.group === "Overview") {
+                return (
+                  <div key={g.group}>
+                    <div className="nav-group-label">{g.group}</div>
+                    {g.items.map(link)}
+                  </div>
+                );
+              }
+              const open = openGroup === g.group;
+              const holdsCurrent = currentGroup === g.group;
+              const panelId = `nav-sec-${g.group.replace(/[^a-z]/gi, "").toLowerCase()}`;
+              return (
+                <div key={g.group} className={`nav-sec${open ? " open" : ""}${holdsCurrent ? " has-current" : ""}`}>
+                  <button type="button" className="nav-sec-btn" aria-expanded={open} aria-controls={panelId} onClick={() => setOpenGroup(open ? null : g.group)}>
+                    <Icon name={GROUP_ICONS[g.group] ?? "folder"} />
+                    <span className="grow">{g.group}</span>
+                    <span className="nav-sec-count">{g.items.length}</span>
+                    <Icon name="chevD" className="nav-sec-chev" />
+                  </button>
+                  <div id={panelId} className="nav-sub" role="group" aria-label={g.group}>
+                    <div className="nav-sub-in">{g.items.map(link)}</div>
+                  </div>
+                </div>
+              );
+            })}
           </nav>
           <div className="sb-foot">
             <div className="sb-user">
@@ -284,7 +314,7 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
             <div style={{ flex: 1 }} />
             <div className="tb-search">
               <Icon name="search" />
-              <input type="search" placeholder="Search this module…" aria-label="Search module" />
+              <input type="search" placeholder="Search…" aria-label="Search this module" />
             </div>
             {SHOW_SIMULATOR && (
             <div className="sim-wrap">

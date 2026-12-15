@@ -10,13 +10,13 @@ const PAGE = NAV_ITEMS.find((i) => i.slug === "delivery");
 const MAX_SLOTS = 8;
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
-type Props = { initial: DeliverySettings; canEdit: boolean };
+type Props = { initial: DeliverySettings; canEdit: boolean; /** Shown inside the Delivery Management tabs, which already carry the page title. */ embedded?: boolean };
 
 /**
  * Delivery Management: delivery days, time slots, order cut-offs, delivery charges and minimum orders.
  * Saved changes apply to the public website straight away; every save is audit-logged by the backend.
  */
-export function DeliveryModule({ initial, canEdit }: Props) {
+export function DeliveryModule({ initial, canEdit, embedded }: Props) {
   const { toast } = useShell();
   const idBase = useId();
   const [saved, setSaved] = useState<DeliverySettings>(initial);
@@ -139,10 +139,14 @@ export function DeliveryModule({ initial, canEdit }: Props) {
   return (
     <>
       <div className="page-head">
-        <div>
-          <h2 className="page-title">Delivery Management</h2>
-          <p className="page-sub">{PAGE?.sub}</p>
-        </div>
+        {embedded ? (
+          <div />
+        ) : (
+          <div>
+            <h2 className="page-title">Delivery Management</h2>
+            <p className="page-sub">{PAGE?.sub}</p>
+          </div>
+        )}
         <div className="row wrap">
           <button type="button" className="btn btn-ghost" onClick={discard} disabled={!dirty || saving}>
             Discard changes

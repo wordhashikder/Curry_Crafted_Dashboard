@@ -1,7 +1,7 @@
 /* Inline SVG charts ported from the admin design reference (no chart library). */
 
 export function BarChart({ labels, values, label }: { labels: string[]; values: number[]; label: string }) {
-  const h = 190;
+  const h = 250;
   const left = 44; // room for the £ axis labels
   const w = Math.max(360, labels.length * 46 + left);
   const max = Math.max(...values, 1);
@@ -52,43 +52,54 @@ export function BarChart({ labels, values, label }: { labels: string[]; values: 
 
 export const DONUT_COLORS = ["#0F2418", "#E8C46A", "#3D6B8E", "#2E6B46", "#A8742A", "#B3452F", "#6E7263", "#C9A95B"];
 
-export function Donut({ segments }: { segments: { label: string; value: number }[] }) {
-  const total = segments.reduce((a, s) => a + s.value, 0) || 1;
-  const R = 54, r = 34, cx = 70, cy = 70;
-  const rad = (a: number) => (a * Math.PI) / 180;
-  // Start angle of each segment: -90° (12 o'clock) plus everything before it.
-  const starts = segments.map((_, i) => -90 + (segments.slice(0, i).reduce((a, s) => a + s.value, 0) / total) * 360);
-  const p = (rr: number, a: number) => `${(cx + rr * Math.cos(rad(a))).toFixed(1)} ${(cy + rr * Math.sin(rad(a))).toFixed(1)}`;
+export function Donut({ segments, unit = ["order", "orders"], title = "Orders by status" }: { segments: { label: string; value: number }[]; unit?: [string, string]; title?: string }) {
+  const sum = segments.reduce((a, s) => a + s.value, 0);
+  const total = sum || 1;
+  const size = 160, stroke = 20, R = (size - stroke) / 2, C = 2 * Math.PI * R;
+  const GAP = segments.filter((s) => s.value > 0).length > 1 ? 3 : 0; // a hairline of space between segments
+  let offset = 0;
   const arcs = segments.map((sg, i) => {
-    const frac = sg.value / total;
-    if (frac <= 0) return null;
-    const a1 = starts[i];
-    const a2 = a1 + frac * 360;
-    const large = frac > 0.5 ? 1 : 0;
-    const d = `M${p(R, a1)} A${R} ${R} 0 ${large} 1 ${p(R, a2)} L${p(r, a2)} A${r} ${r} 0 ${large} 0 ${p(r, a1)} Z`;
-    return (
-      <path key={sg.label} d={d} fill={DONUT_COLORS[i % DONUT_COLORS.length]}>
-        <title>{`${sg.label}: ${sg.value}`}</title>
-      </path>
-    );
+    const len = (sg.value / total) * C;
+    const dash = Math.max(len - GAP, 0);
+    const el =
+      sg.value > 0 ? (
+        <circle
+          key={sg.label}
+          cx={size / 2}
+          cy={size / 2}
+          r={R}
+          fill="none"
+          stroke={DONUT_COLORS[i % DONUT_COLORS.length]}
+          strokeWidth={stroke}
+          strokeDasharray={`${dash} ${C - dash}`}
+          strokeDashoffset={-offset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        >
+          <title>{`${sg.label}: ${sg.value}`}</title>
+        </circle>
+      ) : null;
+    offset += len;
+    return el;
   });
   return (
-    <div className="row wrap" style={{ gap: 20, alignItems: "center" }}>
-      <svg viewBox="0 0 140 140" style={{ width: 140, height: 140, flex: "none" }} role="img" aria-label={`Orders by status, ${total} in total`}>
-        {arcs}
-        <text x="70" y="66" textAnchor="middle" fontSize="20" fontWeight="800" fill="#0F2418">
-          {total}
-        </text>
-        <text x="70" y="82" textAnchor="middle" fontSize="9" fill="#6E7263">
-          TOTAL
-        </text>
-      </svg>
-      <div className="legend">
+    <div className="donut">
+      <div className="donut-chart">
+        <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${title}, ${sum} in total`}>
+          <circle cx={size / 2} cy={size / 2} r={R} fill="none" stroke="#EFE9D8" strokeWidth={stroke} />
+          {arcs}
+        </svg>
+        <div className="donut-total">
+          <b>{sum}</b>
+          <span>{sum === 1 ? unit[0] : unit[1]}</span>
+        </div>
+      </div>
+      <div className="donut-legend">
         {segments.map((sg, i) => (
-          <div className="li" key={sg.label}>
+          <div className="donut-row" key={sg.label}>
             <span className="sw" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
             <span className="grow">{sg.label}</span>
             <b>{sg.value}</b>
+            <span className="pct">{sum ? Math.round((sg.value / sum) * 100) : 0}%</span>
           </div>
         ))}
       </div>

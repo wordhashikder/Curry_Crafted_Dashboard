@@ -13,14 +13,14 @@ export const NAV: NavGroup[] = [
     { slug: "categories", label: "Categories", icon: "folder", title: "Categories", sub: "Category structure, display order and activation. Public-website category counts are calculated dynamically from live products." },
     { slug: "bundles", label: "Bundles", icon: "gift", title: "Bundles", sub: "Create bundles with the same build-your-bundle flow customers complete on the Public Website — ordered steps, category options, pick counts, premium supplements and live savings." },
     { slug: "meal-plans", label: "Meal Plans", icon: "cal", title: "Meal Plans", sub: "Subscription offerings — five-day boxes and seven-day plans. Unconfirmed prices and billing terms stay marked “TBC” until the client approves them." },
-    { slug: "subscriptions", label: "Subscriptions", icon: "repeat", title: "Subscriptions", sub: "Customer meal-plan subscriptions and their recurring orders. Status transitions follow configured rules; failed recurring orders surface for staff attention." },
+    { slug: "subscriptions", label: "Subscriptions", icon: "repeat", title: "Subscriptions", sub: "Customers' meal-plan subscriptions. Pause, resume, skip the next box or cancel a plan, and see each customer's plan at a glance." },
   ] },
   { group: "Orders & Fulfilment", items: [
     { slug: "orders", label: "All Orders", icon: "receipt", title: "All Orders", sub: "Every order from the shared database — registered customers and guests, with historical product and price snapshots preserved exactly as purchased." },
-    { slug: "group-orders", label: "Group Orders", icon: "users", title: "Group Orders", sub: "Combined baskets from organisers, registered members and guests. Organiser pays the full amount at launch; split payments stay future-ready in the architecture." },
+    { slug: "group-orders", label: "Group Orders", icon: "users", title: "Group Orders", sub: "Shared baskets started by customers: who organised each one, who joined, and what the basket adds up to." },
     { slug: "production", label: "Production", icon: "cloche", title: "Production", sub: "Product-wise quantities calculated automatically from confirmed and eligible orders — bundle components included, never double-counted." },
     { slug: "packing", label: "Packing Lists", icon: "box", title: "Packing Lists", sub: "Customer-wise packing lists generated from confirmed orders — bundle contents, add-ons and supplements included. Packing status stays aligned with the order workflow." },
-    { slug: "delivery", label: "Delivery Management", icon: "truck", title: "Delivery Management", sub: "Delivery configuration and daily operations. Initial schedule: Friday & Saturday — more days and slots can be added later without code changes." },
+    { slug: "delivery", label: "Delivery Management", icon: "truck", title: "Delivery Management", sub: "Daily delivery operations, postcode coverage, and your delivery days, time slots and charges." },
   ] },
   { group: "Customers", items: [
     { slug: "customers", label: "Customer List", icon: "users", title: "Customer List", sub: "Registered customers with order history, loyalty balances, referrals, subscriptions and consent records — one shared record across all interfaces." },
@@ -53,6 +53,18 @@ export const NAV: NavGroup[] = [
     { slug: "settings", label: "Business Settings", icon: "gear", title: "Business Settings", sub: "Central configuration used by the backend everywhere — general, delivery, collection, product, commercial and loyalty settings." },
   ] },
 ];
+
+/** Icon shown beside each collapsible sidebar section. */
+export const GROUP_ICONS: Record<string, IconName> = {
+  Catalogue: "box",
+  "Orders & Fulfilment": "receipt",
+  Customers: "users",
+  Business: "brief",
+  Marketing: "percent",
+  Website: "store",
+  Finance: "card",
+  Administration: "shield",
+};
 
 export const NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items);
 
