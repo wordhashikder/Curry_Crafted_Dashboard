@@ -68,11 +68,20 @@ export const GROUP_ICONS: Record<string, IconName> = {
 
 export const NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items);
 
+/** Each person's own account page. It sits at the foot of the sidebar rather than in a section, so it is kept apart from NAV. */
+export const SETTINGS_ITEM: NavItem = {
+  slug: "account",
+  label: "Settings",
+  icon: "gear",
+  title: "Settings",
+  sub: "Your own account: your name, your password and where you are signed in.",
+};
+
 export function hrefFor(slug: string): string {
   return slug === "dashboard" ? "/dashboard" : `/dashboard/${slug}`;
 }
 
 export function navItemForPath(pathname: string): NavItem | undefined {
   const slug = pathname.replace(/\/+$/, "").split("/")[2] ?? "dashboard";
-  return NAV_ITEMS.find((i) => i.slug === slug);
+  return NAV_ITEMS.find((i) => i.slug === slug) ?? (slug === SETTINGS_ITEM.slug ? SETTINGS_ITEM : undefined);
 }

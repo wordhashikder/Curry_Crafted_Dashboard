@@ -7,11 +7,8 @@ import type { FrozenRangeRead, FrozenRangeState } from "@/lib/api";
 import { callApi } from "@/lib/client-api";
 import { BrandLogo } from "@/components/brand-logo";
 import { Icon } from "./icons";
-import { GROUP_ICONS, hrefFor, NAV, navItemForPath } from "@/lib/nav";
+import { GROUP_ICONS, hrefFor, NAV, navItemForPath, SETTINGS_ITEM } from "@/lib/nav";
 
-type Sim = "normal" | "loading" | "empty" | "error";
-/** The state simulator is a design-review aid: hidden unless NEXT_PUBLIC_SHOW_SIMULATOR=true is set at build time. */
-const SHOW_SIMULATOR = process.env.NEXT_PUBLIC_SHOW_SIMULATOR === "true";
 /** frozenActive: the saved Frozen range setting. frozenUnavailable: the setting couldn't be read from the server. */
 type ShellState = { frozenActive: boolean; frozenUnavailable: boolean; toast: (msg: string) => void; userName: string };
 const ShellContext = createContext<ShellState>({ frozenActive: false, frozenUnavailable: false, toast: () => {}, userName: "" });
@@ -42,7 +39,6 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
   }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
-  const [sim, setSim] = useState<Sim>("normal");
   const [frozenActive, setFrozenActive] = useState(frozenRange.ok && frozenRange.state.enabled);
   const [frozenSaving, startFrozenSave] = useTransition();
   const frozenUnavailable = !frozenRange.ok;
@@ -84,13 +80,6 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
     };
   }, []);
 
-  // "Loading" is a short preview, as in the reference.
-  useEffect(() => {
-    if (sim !== "loading") return;
-    const t = setTimeout(() => setSim("normal"), 700);
-    return () => clearTimeout(t);
-  }, [sim]);
-
   /** Saves the switch through the backend; the public website follows within a few seconds. Reverts if the save fails. */
   const changeFrozen = (next: boolean) => {
     const previous = frozenActive;
@@ -120,73 +109,8 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
   };
 
   const title = current?.title ?? "Admin";
-  const group = currentGroup ?? "Admin";
-  const pageHead = current && (
-    <div className="page-head">
-      <div>
-        <h2 className="page-title">{current.title}</h2>
-        <p className="page-sub">{current.sub}</p>
-      </div>
-    </div>
-  );
-
-  let body: ReactNode = children;
-  if (sim === "loading") {
-    body = (
-      <>
-        {pageHead}
-        <div className="kpi-grid" style={{ marginTop: 14 }} aria-busy="true" aria-label="Loading">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div className="kpi" key={i}>
-              <div className="skel" style={{ width: "60%", height: 10 }} />
-              <div className="skel" style={{ width: "40%", height: 22, marginTop: 10 }} />
-            </div>
-          ))}
-        </div>
-        <div className="card mt16">
-          <div className="card-body">
-            {Array.from({ length: 5 }, (_, i) => (
-              <div className="skel" key={i} style={{ height: 14, marginBottom: 12, width: `${95 - i * 8}%` }} />
-            ))}
-          </div>
-        </div>
-      </>
-    );
-  } else if (sim === "empty") {
-    body = (
-      <>
-        {pageHead}
-        <div className="card">
-          <div className="empty">
-            <span className="em-ic">
-              <Icon name="search" size="lg" />
-            </span>
-            <h4>Nothing to show yet</h4>
-            <p>No records matched this view. Once the business starts trading, live records will appear here from the central database.</p>
-          </div>
-        </div>
-      </>
-    );
-  } else if (sim === "error") {
-    body = (
-      <>
-        {pageHead}
-        <div className="card err-card">
-          <div className="empty">
-            <span className="em-ic" style={{ background: "var(--redbg)", color: "var(--red)" }}>
-              <Icon name="alert" size="lg" />
-            </span>
-            <h4>API error</h4>
-            <p>The backend could not complete this request (network/API error). Important operations never fail silently — check the Audit Logs and retry.</p>
-            <button className="btn btn-primary" onClick={() => setSim("normal")}>
-              <Icon name="refresh" />
-              Retry
-            </button>
-          </div>
-        </div>
-      </>
-    );
-  }
+  const group = currentGroup ?? (current?.slug === SETTINGS_ITEM.slug ? "Account" : "Admin");
+  const onSettings = current?.slug === SETTINGS_ITEM.slug;
 
   return (
     <ShellContext.Provider value={{ frozenActive, frozenUnavailable, toast, userName: user.name }}>
@@ -286,13 +210,15 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
             })}
           </nav>
           <div className="sb-foot">
-            <div className="sb-user">
-              <div className="avatar">{user.initials}</div>
-              <div className="grow">
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#F0EBDC", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{user.name}</div>
-                <div style={{ fontSize: 10.5, color: "var(--gold)", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.6 }}>{user.role}</div>
-              </div>
-            </div>
+            <Link
+              href={hrefFor(SETTINGS_ITEM.slug)}
+              className={`sb-settings${onSettings ? " active" : ""}`}
+              aria-current={onSettings ? "page" : undefined}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Icon name="gear" />
+              <span>{SETTINGS_ITEM.label}</span>
+            </Link>
             <button className="sb-logout" type="button" onClick={signOut} disabled={signingOut}>
               <Icon name="logout" size="sm" />
               {signingOut ? "Signing out…" : "Sign out"}
@@ -316,17 +242,6 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
               <Icon name="search" />
               <input type="search" placeholder="Search…" aria-label="Search this module" />
             </div>
-            {SHOW_SIMULATOR && (
-            <div className="sim-wrap">
-              <span className="sim-lbl">Simulate</span>
-              <select value={sim} onChange={(e) => setSim(e.target.value as Sim)} aria-label="Simulate UI state">
-                <option value="normal">Normal</option>
-                <option value="loading">Loading</option>
-                <option value="empty">Empty</option>
-                <option value="error">API error</option>
-              </select>
-            </div>
-            )}
             <div ref={bellRef}>
               <button className="icon-btn" onClick={() => setBellOpen((o) => !o)} aria-label="Notifications" aria-expanded={bellOpen}>
                 <Icon name="bell" />
@@ -360,7 +275,7 @@ export function AdminShell({ user, notifications, notificationTotal, frozenRange
             </div>
           </header>
           <main className="content" id="main">
-            {body}
+            {children}
           </main>
         </div>
       </div>
