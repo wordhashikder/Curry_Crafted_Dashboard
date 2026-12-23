@@ -12,8 +12,19 @@ export type StaffOverview = { staff: StaffMember[]; roles: string[]; matrix: Per
 export type StaffDraft = { name: string; email: string; role: string; mode: "invite" | "password"; temporaryPassword: string };
 
 export type SlotDef = { id: string; label: string };
+/** Optional social profile links shown in the website footer. A blank link is not shown. */
+export type SocialLinks = { facebook: string; instagram: string; tiktok: string; x: string; youtube: string };
+
+export const SOCIAL_FIELDS: { key: keyof SocialLinks; label: string; placeholder: string }[] = [
+  { key: "facebook", label: "Facebook", placeholder: "https://www.facebook.com/yourpage" },
+  { key: "instagram", label: "Instagram", placeholder: "https://www.instagram.com/yourprofile" },
+  { key: "tiktok", label: "TikTok", placeholder: "https://www.tiktok.com/@yourprofile" },
+  { key: "x", label: "X (Twitter)", placeholder: "https://x.com/yourprofile" },
+  { key: "youtube", label: "YouTube", placeholder: "https://www.youtube.com/@yourchannel" },
+];
+
 export type BusinessSettings = {
-  general: { email: string; phone: string; address: string; hours: string; website: string; currency: string; timezone: string };
+  general: { email: string; phone: string; address: string; hours: string; social: SocialLinks; website: string; currency: string; timezone: string };
   delivery: {
     delivery: { chilled: { minOrderPence: number; chargePence: number; freeOverPence: number }; frozen: { minOrderPence: number; chargePence: number; freeOverPence: number } };
     chilledSchedule: { deliveryWeekdays: number[]; slots: SlotDef[]; capacityPerSlot: number; cutoffHour: number; cutoffDaysBefore: number; horizonDays: number };

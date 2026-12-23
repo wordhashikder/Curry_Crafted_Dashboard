@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { RichTextEditor } from "@/components/common/rich-text-editor";
 import { Icon } from "@/components/icons";
 import { ProductImage } from "./product-image";
 import { type AdminProduct, imageSrc, type ProductForm, type ProductOptions, productsApi, toForm, uploadProductImage } from "@/lib/products";
@@ -137,6 +138,11 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
     />
   );
 
+  // Visual text editor: bold/italic/headings/lists/links with a live preview. Saved as Markdown, which the website reads safely.
+  const rich = (key: "ingredients" | "description" | "allergenNotes", minHeight: number, features: ("bold" | "italic" | "h2" | "h3" | "bullet" | "ordered" | "link")[], maxLength: number, placeholder?: string) => (
+    <RichTextEditor id={fid(key)} value={String(form[key] ?? "")} onChange={(md) => set(key, md as never)} features={features} minHeight={minHeight} invalid={Boolean(err(key))} maxLength={maxLength} placeholder={placeholder} label={key} />
+  );
+
   const textarea = (key: keyof ProductForm, rows: number) => (
     <textarea
       id={fid(key)}
@@ -218,7 +224,7 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
               </label>
             </div>
             {field("shortDescription", "Short description", textarea("shortDescription", 2))}
-            {field("description", "Full description", textarea("description", 3))}
+            {field("description", "Full description", rich("description", 110, ["bold", "italic", "h3", "bullet", "ordered", "link"], 4000), "Shown in “About this dish” on the product page. Use the toolbar to format; no Markdown needed.", "span2")}
           </div>
 
           <div className="sect-label">Product media — cover &amp; gallery</div>
@@ -311,10 +317,22 @@ export function ProductEditor({ product, options, frozenRangeEnabled, storefront
             </span>
           </div>
           <div className="form-grid">
-            {field("ingredients", "Ingredients", textarea("ingredients", 4), "Put allergens in **double asterisks** to show them in bold on the website")}
+            {field("ingredients", "Ingredients", rich("ingredients", 90, ["bold", "italic"], 4000, "Type the ingredients as printed on the pack"), "Select an allergen and press B to make it bold, exactly as on the pack. Shown on the website only when the box below is ticked.", "span2")}
             {field("allergens", "Allergens (Contains)", input("allergens"), "Comma separated from the 14 UK major allergens — e.g. Milk, Nuts, Gluten")}
             {field("mayContain", "May contain (Precautionary)", input("mayContain"), "Comma separated from the 14 UK major allergens — e.g. Mustard, Nuts")}
-            {field("allergenNotes", "Allergen notes / kitchen disclaimer", textarea("allergenNotes", 2), "Optional additional allergen guidance displayed on the product page")}
+            {field("allergenNotes", "Allergen notes / kitchen disclaimer", rich("allergenNotes", 70, ["bold", "italic", "link"], 1000), "Optional extra allergen guidance, shown under Ingredients on the product page when the box below is ticked.", "span2")}
+            <div className="field span2">
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer", padding: "12px 14px", border: "1px solid var(--line)", borderRadius: 12, background: "var(--goldsoft)" }}>
+                <input id={fid("foodInfoVerified")} style={{ marginTop: 3 }} type="checkbox" checked={form.foodInfoVerified} onChange={(e) => set("foodInfoVerified", e.target.checked)} />
+                <span>
+                  <b>Show ingredients &amp; allergens on the website</b>
+                  <span className="hint" style={{ display: "block" }}>
+                    Tick this only after you have checked Ingredients, Contains and May contain against the printed pack label. Left unticked, the website shows only the general allergen notice — nothing is published for this dish.
+                  </span>
+                </span>
+              </label>
+              {err("foodInfoVerified") && <div className="field-error">{err("foodInfoVerified")}</div>}
+            </div>
             {field("storage", "Storage instructions", textarea("storage", 2))}
             {field("reheat", "Reheating instructions", textarea("reheat", 2), "One step per line")}
           </div>

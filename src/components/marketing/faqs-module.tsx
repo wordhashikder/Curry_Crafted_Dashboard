@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { useShell } from "@/components/admin-shell";
 import { LoadError, Modal, PageHead, Pager } from "@/components/common/modal";
+import { RichTextEditor } from "@/components/common/rich-text-editor";
 import { useRemoteList } from "@/components/common/use-list";
 import { Icon } from "@/components/icons";
 import { ConfirmDialog, type ConfirmRequest } from "@/components/products/confirm-dialog";
@@ -263,8 +264,8 @@ function FaqEditor({ faq, categories, onClose, onSaved }: { faq: Faq | null; cat
           <label className="label" htmlFor="faq-a">
             Answer
           </label>
-          <textarea id="faq-a" className={`input ${errors.answer ? "invalid" : ""}`} rows={6} maxLength={3000} value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value })} />
-          {errors.answer ? <span className="field-error">{errors.answer}</span> : <span className="hint">Plain text. A blank line starts a new paragraph.</span>}
+          <RichTextEditor id="faq-a" value={form.answer} onChange={(md) => setForm((f) => ({ ...f, answer: md }))} minHeight={140} invalid={Boolean(errors.answer)} maxLength={3000} label="Answer" features={["bold", "italic", "bullet", "ordered", "link"]} />
+          {errors.answer ? <span className="field-error">{errors.answer}</span> : <span className="hint">Format with the toolbar. Use Preview to see how it reads on the website.</span>}
         </div>
         <div className="form-grid">
           <div className="field">

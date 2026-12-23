@@ -37,6 +37,8 @@ export type AdminProduct = {
   allergens: string[];
   mayContain: string[];
   allergenNotes: string;
+  /** Staff have checked the ingredients and allergens against the pack: only then does the website show them. */
+  foodInfoVerified: boolean;
   storage: string;
   reheat: string;
   related: Relation[];
@@ -101,6 +103,7 @@ export type ProductForm = {
   allergens: string;
   mayContain: string;
   allergenNotes: string;
+  foodInfoVerified: boolean;
   storage: string;
   reheat: string;
   related: string;
@@ -137,6 +140,7 @@ export function toForm(p: AdminProduct | null, options: ProductOptions): Product
       allergens: "",
       mayContain: "",
       allergenNotes: "",
+      foodInfoVerified: false,
       storage: options.defaults.storage,
       reheat: "",
       related: "",
@@ -179,6 +183,7 @@ export function toForm(p: AdminProduct | null, options: ProductOptions): Product
     allergens: p.allergens.join(", "),
     mayContain: (p.mayContain ?? []).join(", "),
     allergenNotes: p.allergenNotes ?? "",
+    foodInfoVerified: Boolean(p.foodInfoVerified),
     storage: p.storage,
     reheat: p.reheat,
     related: p.related.map((r) => r.name).join(", "),

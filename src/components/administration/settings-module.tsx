@@ -6,7 +6,7 @@ import { useShell } from "@/components/admin-shell";
 import { PageHead } from "@/components/common/modal";
 import { RulesDialog } from "@/components/customers/rules-dialog";
 import { Icon } from "@/components/icons";
-import { administrationApi, type BusinessSettings, WEEKDAYS } from "@/lib/administration";
+import { administrationApi, type BusinessSettings, SOCIAL_FIELDS, type SocialLinks, WEEKDAYS } from "@/lib/administration";
 import { penceToInput, poundsToPence } from "@/lib/download";
 import { NAV_ITEMS } from "@/lib/nav";
 import { money } from "@/lib/products";
@@ -78,6 +78,7 @@ function SaveBar({ saving, error }: { saving: boolean; error: string | null }) {
 function General({ value, onSaved }: { value: BusinessSettings["general"]; onSaved: (g: BusinessSettings["general"]) => void }) {
   const { toast } = useShell();
   const [f, setF] = useState({ email: value.email, phone: value.phone, address: value.address, hours: value.hours });
+  const [social, setSocial] = useState<SocialLinks>({ ...value.social });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -86,11 +87,12 @@ function General({ value, onSaved }: { value: BusinessSettings["general"]; onSav
     e.preventDefault();
     setSaving(true);
     setFormError(null);
-    const res = await administrationApi.saveGeneral({ email: f.email.trim(), phone: f.phone.trim(), address: f.address.trim(), hours: f.hours.trim() });
+    const res = await administrationApi.saveGeneral({ email: f.email.trim(), phone: f.phone.trim(), address: f.address.trim(), hours: f.hours.trim(), social: Object.fromEntries(SOCIAL_FIELDS.map(({ key }) => [key, social[key].trim()])) });
     setSaving(false);
     if (res.ok) {
       setErrors({});
       onSaved(res.data.general);
+      setSocial({ ...res.data.general.social });
       toast("General settings saved");
       return;
     }
@@ -121,6 +123,35 @@ function General({ value, onSaved }: { value: BusinessSettings["general"]; onSav
         {row("set-phone", "Phone", "phone", "Shown on the website. Write “To be confirmed” until you have one.")}
         {row("set-address", "Address", "address", "Your business address.", true)}
         {row("set-hours", "Customer care hours", "hours", "For example Mon-Fri 9am-5pm.", true)}
+      </div>
+      <div className="card-title" style={{ margin: "6px 0 4px" }}>
+        Social links
+      </div>
+      <p className="hint" style={{ marginBottom: 12 }}>
+        Shown as links in the website footer. Paste the full address of each profile. Leave a box empty to hide that link.
+      </p>
+      <div className="form-grid">
+        {SOCIAL_FIELDS.map(({ key, label, placeholder }) => (
+          <div className="field" key={key}>
+            <label className="label" htmlFor={`set-social-${key}`}>
+              {label}
+            </label>
+            <input
+              id={`set-social-${key}`}
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={300}
+              placeholder={placeholder}
+              className={`input ${errors[key] ? "invalid" : ""}`}
+              aria-invalid={errors[key] ? true : undefined}
+              value={social[key]}
+              onChange={(e) => setSocial({ ...social, [key]: e.target.value })}
+            />
+            {errors[key] ? <span className="field-error">{errors[key]}</span> : null}
+          </div>
+        ))}
       </div>
       <dl className="detail-list" style={{ margin: "6px 0 14px" }}>
         <dt>Website</dt>
