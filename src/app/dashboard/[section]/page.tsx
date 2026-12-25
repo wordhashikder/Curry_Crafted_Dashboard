@@ -6,8 +6,8 @@ import { NAV_ITEMS } from "@/lib/nav";
 
 type Params = { params: Promise<{ section: string }> };
 
-// Modules that are built have their own route folder (Dashboard, Catalogue, Orders & Fulfilment, Customers, Marketing, Website, Finance, Administration); the rest are placeholders.
-const BUILT = new Set(["dashboard", "products", "categories", "bundles", "meal-plans", "subscriptions", "orders", "group-orders", "production", "packing", "delivery", "reviews", "customers", "guest-orders", "loyalty", "referrals", "promotions", "newsletter", "cms-faqs", "payments", "refunds", "reports", "staff", "settings"]);
+// Modules that are built have their own route folder (Dashboard, Catalogue, Orders & Fulfilment, Customers, Marketing, Website, Finance, Administration, Wholesale & Trade, Corporate Catering, Outside Catering, Partnerships, White-label); the rest are placeholders.
+const BUILT = new Set(["dashboard", "products", "categories", "bundles", "meal-plans", "subscriptions", "orders", "group-orders", "production", "packing", "delivery", "wholesale", "corporate-catering", "outside-catering", "partnerships", "white-label", "reviews", "customers", "guest-orders", "loyalty", "referrals", "promotions", "newsletter", "cms-faqs", "payments", "refunds", "reports", "staff", "settings"]);
 const sections = () => NAV_ITEMS.filter((i) => !BUILT.has(i.slug));
 
 export function generateStaticParams() {
